@@ -5,7 +5,11 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.hxb.myandroidapp_1021.rfid_write.pages.RfidWriteScreen
+import com.hxb.myandroidapp_1021.rfid_write.viewmodel.RfidWriteViewModel
 import com.hxb.myandroidapp_1021.ui.theme.MyAndroidApp1021Theme
 import com.hxb.myandroidapp_1021.utils.SettingManager
 import kotlinx.coroutines.async
@@ -183,7 +187,18 @@ class MainActivity : ComponentActivity() {
             // }
 
             MyAndroidApp1021Theme {
-                RfidWriteScreen()
+                // 表单输入由页面 ViewModel 持有，写入、回读与扫描未接入
+                val writeViewModel: RfidWriteViewModel = viewModel()
+                val state by writeViewModel.state.collectAsState()
+                RfidWriteScreen(
+                    state = state,
+                    onDataChange = writeViewModel::onDataChange,
+                    onStorageAreaChange = writeViewModel::onStorageAreaChange,
+                    onTargetSelect = writeViewModel::onTargetSelect,
+                    onPasswordChange = writeViewModel::onPasswordChange,
+                    onPowerChange = writeViewModel::onPowerChange,
+                    onMessageShown = writeViewModel::onMessageShown
+                )
             }
         }
     }

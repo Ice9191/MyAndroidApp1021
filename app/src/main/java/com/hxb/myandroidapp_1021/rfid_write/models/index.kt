@@ -1,5 +1,7 @@
 package com.hxb.myandroidapp_1021.rfid_write.models
 
+import com.hxb.myandroidapp_1021.rfid_write.domain.StorageArea
+
 /**
  * 盘点到的标签信息
  */
@@ -84,12 +86,14 @@ data class WriteUiState(
     // 设备
     val deviceReady: Boolean = false,
 
-    // 扫描阶段
+    // 扫描阶段：候选标签来自盘存，当前目标按 EPC 从列表派生
     val isScanning: Boolean = false,
-    val targetTag: TagInfo? = null,
+    val scannedTags: List<TagInfo> = emptyList(),
+    val selectedTargetEpc: String? = null,
 
     // 写入参数
-    val newEpcInput: String = "",
+    val storageArea: StorageArea = StorageArea.USER,
+    val dataInput: String = "",
     val accessPassword: String = WriteRequest.DEFAULT_PASSWORD,
     val powerDbm: Int = WriteRequest.DEFAULT_POWER,
 
@@ -97,16 +101,31 @@ data class WriteUiState(
     val isWriting: Boolean = false,
     val lastResult: WriteResult? = null,
 
+    // 回读阶段：结果可为空，未接入前一直为空
+    val isReading: Boolean = false,
+    val readResult: String? = null,
+
     // 一次性提示
     val message: UiMessage? = null
 ) {
+    // 当前目标标签从盘存列表派生，避免存两份
+    val targetTag: TagInfo?
+        get() = scannedTags.firstOrNull { it.epc == selectedTargetEpc }
+
+    // 写入、回读、扫描互斥
+    val isBusy: Boolean get() = isWriting || isReading || isScanning
+
     // 写入按钮是否可用
     val canWrite: Boolean
-        get() = deviceReady && targetTag != null && newEpcInput.isNotBlank() && !isWriting && !isScanning
+        get() = deviceReady && targetTag != null && dataInput.isNotBlank() && !isBusy
+
+    // 回读按钮是否可用，不依赖待写入内容
+    val canRead: Boolean
+        get() = deviceReady && targetTag != null && !isBusy
 
     // 扫描按钮是否可用
     val canScan: Boolean
-        get() = deviceReady && !isScanning && !isWriting
+        get() = deviceReady && !isBusy
 }
 
 sealed interface UiMessage {

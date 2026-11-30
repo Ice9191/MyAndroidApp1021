@@ -1,7 +1,7 @@
 package com.hxb.myandroidapp_1021.rfid_write.viewmodel
 
 import androidx.lifecycle.ViewModel
-import com.hxb.myandroidapp_1021.rfid_write.models.StorageArea
+import com.hxb.myandroidapp_1021.rfid_write.domain.StorageArea
 import com.hxb.myandroidapp_1021.rfid_write.models.WriteUiState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

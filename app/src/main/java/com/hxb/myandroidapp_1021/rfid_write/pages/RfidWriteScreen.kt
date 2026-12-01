@@ -42,7 +42,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.hxb.myandroidapp_1021.rfid_write.models.StorageArea
+import com.hxb.myandroidapp_1021.rfid_write.domain.StorageArea
 import com.hxb.myandroidapp_1021.rfid_write.models.TagInfo
 import com.hxb.myandroidapp_1021.rfid_write.models.WriteRequest
 import com.hxb.myandroidapp_1021.rfid_write.models.WriteUiState

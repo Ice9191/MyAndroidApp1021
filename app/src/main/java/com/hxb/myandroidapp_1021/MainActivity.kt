@@ -197,7 +197,8 @@ class MainActivity : ComponentActivity() {
                     onTargetSelect = writeViewModel::onTargetSelect,
                     onPasswordChange = writeViewModel::onPasswordChange,
                     onPowerChange = writeViewModel::onPowerChange,
-                    onMessageShown = writeViewModel::onMessageShown
+                    onMessageShown = writeViewModel::onMessageShown,
+                    onWrite = writeViewModel::onWrite
                 )
             }
         }

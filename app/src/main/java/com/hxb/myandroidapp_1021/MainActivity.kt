@@ -2,16 +2,21 @@ package com.hxb.myandroidapp_1021
 
 // 导入需要用到的工具类，组件/颜色/尺寸
 import android.os.Bundle
-import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import com.hxb.myandroidapp_1021.components.index.navigation.AppNavHost
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.hxb.myandroidapp_1021.rfid_write.pages.RfidWriteScreen
+import com.hxb.myandroidapp_1021.rfid_write.viewmodel.RfidWriteViewModel
 import com.hxb.myandroidapp_1021.ui.theme.MyAndroidApp1021Theme
+import com.hxb.myandroidapp_1021.utils.SettingManager
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import kotlin.time.Duration.Companion.milliseconds
 
 // 定义一个类，类继承自ComponentActivity
@@ -129,9 +134,6 @@ class MainActivity : ComponentActivity() {
         //     println("666-主线程执行完了")
         // }
 
-        // 设置页面的内容，写ComposeUI
-        Log.d("ScreenSize", "宽: ${resources.displayMetrics.widthPixels}, 高: ${resources.displayMetrics.heightPixels}, 密度: ${resources.displayMetrics.densityDpi}")
-
         // 不会阻塞主线程
         // lifecycleScope.launch {
         //     delay(6000.milliseconds)
@@ -142,6 +144,37 @@ class MainActivity : ComponentActivity() {
         //     delay(6000.milliseconds)
         //     Log.d("ccc", "会阻塞主线程")
         // }
+
+        // lifecycleScope.launch {
+        //     val res = HttpClient.apiService.getQuestionList(
+        //         type = 0,
+        //         page = 1,
+        //         pageSize = 10,
+        //         // 如果传入null，Retrofit会自动忽略这个参数
+        //         questionBankType = null
+        //     )
+        //     res.data?.rows[0]?.stem?.let { Log.d("HttpClient", it) }
+        // }
+
+        // 使用request封装接口调用，更简洁
+        // lifecycleScope.launch {
+        //     val res = HttpClient.request {
+        //         HttpClient.apiService.getQuestionList(
+        //             type = 0,
+        //             page = 1,
+        //             pageSize = 10,
+        //             questionBankType = "1"
+        //         )
+        //     }
+        //     Log.d("HttpClient", res.rows[0].stem)
+        // }
+
+        // 从本地加载昵称，阻塞式的，只有这里执行完，才能执行下面的代码
+        runBlocking {
+            SettingManager.init(this@MainActivity)
+        }
+
+
         setContent {
             // 脚手架，现在先不用
             // MyAndroidApp1021Theme {
@@ -154,7 +187,19 @@ class MainActivity : ComponentActivity() {
             // }
 
             MyAndroidApp1021Theme {
-                AppNavHost()
+                // 表单输入由页面 ViewModel 持有，写入、回读与扫描未接入
+                val writeViewModel: RfidWriteViewModel = viewModel()
+                val state by writeViewModel.state.collectAsState()
+                RfidWriteScreen(
+                    state = state,
+                    onDataChange = writeViewModel::onDataChange,
+                    onStorageAreaChange = writeViewModel::onStorageAreaChange,
+                    onTargetSelect = writeViewModel::onTargetSelect,
+                    onPasswordChange = writeViewModel::onPasswordChange,
+                    onPowerChange = writeViewModel::onPowerChange,
+                    onMessageShown = writeViewModel::onMessageShown,
+                    onWrite = writeViewModel::onWrite
+                )
             }
         }
     }
